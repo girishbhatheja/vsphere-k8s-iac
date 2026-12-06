@@ -11,7 +11,7 @@ make configure  # Ansible:   harden Linux, install containerd + kubeadm, build t
 
 ## Why this project
 
-I spent five years running, troubleshooting and upgrading VMware vSphere/ESXi environments by hand. This project automates the work I used to do manually, and shows how existing VMware estates can host modern container platforms.
+I worked in IT operations for over five years, most recently administering, troubleshooting and upgrading VMware ESXi and vCenter environments for managed-service clients, largely by hand. This project automates the work I used to do manually, and shows how existing VMware estates can host modern container platforms.
 
 ## Architecture
 
