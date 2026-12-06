@@ -1,0 +1,46 @@
+---
+- name: Harden SSH daemon settings
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: "^#?{{ item.key }}\\s"
+    line: "{{ item.key }} {{ item.value }}"
+    validate: /usr/sbin/sshd -t -f %s
+  loop:
+    - {key: PermitRootLogin, value: "{{ hardening_ssh_permit_root_login }}"}
+    - {key: PasswordAuthentication, value: "{{ hardening_ssh_password_authentication }}"}
+    - {key: X11Forwarding, value: "no"}
+    - {key: MaxAuthTries, value: "3"}
+  notify: Restart ssh
+
+- name: Install security packages
+  ansible.builtin.apt:
+    name: [ufw, fail2ban, unattended-upgrades]
+    state: present
+
+- name: Enable fail2ban
+  ansible.builtin.service:
+    name: fail2ban
+    state: started
+    enabled: true
+
+- name: Allow SSH from anywhere
+  community.general.ufw:
+    rule: limit
+    port: "22"
+    proto: tcp
+
+- name: Trust node-to-node traffic inside the cluster subnet
+  community.general.ufw:
+    rule: allow
+    from_ip: "{{ cluster_subnet }}"
+
+- name: Trust pod network traffic
+  community.general.ufw:
+    rule: allow
+    from_ip: "{{ pod_network_cidr }}"
+
+- name: Default deny incoming, then enable firewall
+  community.general.ufw:
+    state: enabled
+    policy: deny
+    direction: incoming

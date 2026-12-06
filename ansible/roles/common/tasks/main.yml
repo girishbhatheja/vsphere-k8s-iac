@@ -1,0 +1,23 @@
+---
+- name: Install base packages
+  ansible.builtin.apt:
+    name: "{{ common_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Set timezone
+  community.general.timezone:
+    name: "{{ timezone }}"
+
+- name: Ensure chrony (NTP) is running - etcd and TLS break on clock drift
+  ansible.builtin.service:
+    name: chrony
+    state: started
+    enabled: true
+
+- name: Ensure VMware Tools is running so vCenter sees IP and heartbeat
+  ansible.builtin.service:
+    name: open-vm-tools
+    state: started
+    enabled: true

@@ -1,0 +1,12 @@
+timezone: Europe/Berlin
+
+# Network the cluster nodes live on - UFW trusts it for node-to-node traffic
+cluster_subnet: 10.10.0.0/24
+
+# Kubernetes
+k8s_version: "1.37"          # minor version for the pkgs.k8s.io apt repo
+pod_network_cidr: 10.244.0.0/16  # Flannel default, avoids clashing with 192.168.x home LANs
+flannel_manifest_url: https://github.com/flannel-io/flannel/releases/download/v0.28.11/kube-flannel.yml
+
+# Monitoring agent
+node_exporter_version: "1.13.1"

@@ -1,0 +1,26 @@
+---
+- name: Baseline every node (packages, hardening, monitoring agent)
+  hosts: all
+  become: true
+  roles:
+    - common
+    - hardening
+    - node_exporter
+
+- name: Prepare Kubernetes nodes (containerd, kernel settings, kubeadm)
+  hosts: k8s_cluster
+  become: true
+  roles:
+    - k8s_prereqs
+
+- name: Initialise the control plane
+  hosts: control_plane[0]
+  become: true
+  roles:
+    - k8s_control_plane
+
+- name: Join worker nodes
+  hosts: workers
+  become: true
+  roles:
+    - k8s_worker

@@ -1,0 +1,2 @@
+hardening_ssh_permit_root_login: "no"
+hardening_ssh_password_authentication: "no"

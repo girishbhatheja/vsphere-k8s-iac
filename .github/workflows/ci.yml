@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  terraform:
+    name: Terraform fmt + validate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v4
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false
+      - run: terraform validate
+
+  ansible:
+    name: Ansible lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ansible-core ansible-lint
+      - run: ansible-galaxy collection install -r ansible/requirements.yml
+      - name: Syntax check
+        working-directory: ansible
+        run: |
+          printf 'all:\n  children:\n    control_plane:\n      hosts:\n        cp: {ansible_host: 127.0.0.1}\n    workers:\n      hosts: {}\n    k8s_cluster:\n      children:\n        control_plane: {}\n        workers: {}\n' > inventory/hosts.yml
+          ansible-playbook site.yml --syntax-check
+      - name: ansible-lint
+        working-directory: ansible
+        run: ansible-lint site.yml

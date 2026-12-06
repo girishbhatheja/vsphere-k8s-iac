@@ -1,0 +1,10 @@
+common_packages:
+  - curl
+  - vim
+  - htop
+  - jq
+  - chrony
+  - open-vm-tools
+  - apt-transport-https
+  - ca-certificates
+  - gnupg
