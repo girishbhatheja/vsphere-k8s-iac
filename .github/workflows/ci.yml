@@ -32,6 +32,7 @@ jobs:
       - name: Syntax check
         working-directory: ansible
         run: |
+          mkdir -p inventory
           printf 'all:\n  children:\n    control_plane:\n      hosts:\n        cp: {ansible_host: 127.0.0.1}\n    workers:\n      hosts: {}\n    k8s_cluster:\n      children:\n        control_plane: {}\n        workers: {}\n' > inventory/hosts.yml
           ansible-playbook site.yml --syntax-check
       - name: ansible-lint
