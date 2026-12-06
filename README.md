@@ -70,6 +70,19 @@ export KUBECONFIG=$PWD/ansible/kubeconfig
 kubectl get nodes -o wide
 ```
 
+### No vSphere? Run it on a laptop
+
+`scripts/multipass-lab.sh` replaces the Terraform step with two Multipass VMs (2 GB RAM each, fits an 8 GB machine) and writes the Ansible inventory. The same playbook then builds the cluster:
+
+```bash
+brew install --cask multipass && brew install ansible
+./scripts/multipass-lab.sh
+cd ansible && ansible-galaxy collection install -r requirements.yml
+ansible-playbook site.yml
+export KUBECONFIG=$PWD/kubeconfig && kubectl get nodes -o wide
+./scripts/multipass-lab.sh destroy   # clean up
+```
+
 To add a worker, add one line to the `nodes` map and run `make apply configure` again. Every task is idempotent, so existing nodes are left alone.
 
 ## Design decisions
